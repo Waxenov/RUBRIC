@@ -1,0 +1,15 @@
+# Track only reviewed code and examples. Local reports and snapshots stay private.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/RUBRIC.cmd
+!/app/
+/app/*
+!/app/analysis_tools.py
+!/app/rubric.py
+!/app/panel.html
+!/app/requirements.txt
+!/app/test_rubric.py
+!/app/catalog.example.json
+!/app/guide.md
