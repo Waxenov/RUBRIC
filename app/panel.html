@@ -21,6 +21,7 @@ dialog{border:none;margin:0 0 0 auto;padding:0;max-height:100dvh;height:100dvh;w
 <div class="profile"><div class="avatar" id="initials">R</div><div><b id="owner">Мой профиль</b><small id="school">Локальный реестр</small></div></div></aside>
 <main><header class="top"><div><div class="tag eyebrow" id="caption">Учебные работы</div><h1 id="page"></h1></div><div class="live" id="health"></div></header>
 <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 20px;font-size:14px">
+<a href="https://waxenov.github.io/RUBRIC/" target="_blank" rel="noopener noreferrer" style="color:#17674c;font-weight:650">Панель сессии ↗</a>
 <a href="https://github.com/Waxenov/RUBRIC/issues/1" target="_blank" rel="noopener noreferrer" style="color:#17674c;font-weight:650">Изменить записи на GitHub ↗</a>
 <span>Личные файлы и отметки этой панели остаются на компьютере.</span>
 </div>
@@ -56,10 +57,19 @@ by('health').className='live '+(fatal?'fail':live?'':'off');by('health').textCon
 by('footer').textContent=live?'Обновлено '+fmt(D.updated)+' по Омску. Файлы остаются на ПК. Отправки на сайт нет.':'Здесь доступен просмотр. Запусти RUBRIC.cmd в папке проекта для обновления и сохранения отметок.'}
 function row(w){return '<button class="row" data-w="'+w.id+'"><div><span class="rtitle">'+E(w.title)+'</span><small>'+E(S(w.sub).abbr)+' · '+E(w.teacher)+(w.due?' · до '+fmt(w.due):'')+(w.suggestions.length?' · новое совпадение':'')+'</small></div><div>'+stat(w.packageLabel)+'</div><div>'+stat(w.accepted,true)+'</div><div>'+stat(w.upload)+'</div>'+arrow+'</button>'}
 function table(ws){return '<div class="card"><div class="row head"><div>Работа и преподаватель</div><div>Комплект</div><div>Приём</div><div>Загружено</div><div></div></div>'+(ws.map(row).join('')||empty('Нет работ с такими условиями.'))+'</div>'}
+function finalPdfs(){
+ const keys=[...new Set(D.work.map(w=>w.finalPdf))].filter(k=>k&&D.sources[k]?.link&&!D.sources[k].missing);
+ if(!keys.length)return '';
+ const links=keys.map(k=>{
+  const file=D.sources[k];
+  return '<a class="btn" target="_blank" rel="noopener noreferrer" href="'+E(live?'/file/'+encodeURIComponent(k):file.link)+'" title="'+E(file.name)+'">'+E(file.short||file.name)+'</a>';
+ });
+ return '<div class="section"><h2>Готовые PDF · '+links.length+'</h2><p>Открыть файл на этом компьютере</p></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">'+links.join('')+'</div>';
+}
 function home(){
 let x=D.focus, yes=D.work.filter(w=>w.accepted==='Да'&&!w.exam).sort((a,b)=>a.rank-b.rank), exams=D.work.filter(w=>w.when).sort((a,b)=>a.when.localeCompare(b.when));
 let wave='<svg viewBox="0 0 320 320" class="mesh" preserveAspectRatio="none" aria-hidden="true">'+Array.from({length:25},(_,i)=>'<path d="M '+(6+i*10)+' 355 C 260 219, 100 '+(340-i*7)+', 350 '+(82-i*5)+'" stroke="#b1deb3" stroke-width=".92" fill="none"/>').join('')+'</svg>';
-return '<div class="pair"><article class="card focus">'+wave+'<div class="tag flag">'+icon('focus')+'Следующий шаг</div><h2>'+E(x.title)+'</h2><p>'+E(x.reason)+'</p>'+(x.id?'<button class="btn light" '+(x.id.startsWith('@')?'data-src="'+x.id.slice(1):'data-w="'+x.id)+'">Открыть карточку '+icon('right')+'</button>':!D.work.length&&live?'<button class="btn light" data-add="">Добавить работу '+icon('plus')+'</button>':'')+'</article><section class="card schedule"><div class="between"><h2>Экзамены</h2><span class="tag">Омск</span></div>'+
+return finalPdfs()+'<div class="pair"><article class="card focus">'+wave+'<div class="tag flag">'+icon('focus')+'Следующий шаг</div><h2>'+E(x.title)+'</h2><p>'+E(x.reason)+'</p>'+(x.id?'<button class="btn light" '+(x.id.startsWith('@')?'data-src="'+x.id.slice(1):'data-w="'+x.id)+'">Открыть карточку '+icon('right')+'</button>':!D.work.length&&live?'<button class="btn light" data-add="">Добавить работу '+icon('plus')+'</button>':'')+'</article><section class="card schedule"><div class="between"><h2>Экзамены</h2><span class="tag">Омск</span></div>'+
  (exams.map(w=>{
  let location=D.sources['cal'+w.sub]?.location||'';
  let month=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'][Number(w.when.slice(5,7))-1];

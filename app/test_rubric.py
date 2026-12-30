@@ -36,6 +36,26 @@ class RubricTests(unittest.TestCase):
         self.b.scan()
     def change(self,op="record",**kw):
         return self.b.update(dict(version=self.b.model["version"],op=op,**kw))
+    def test_verified_pdf_is_not_an_upload(self):
+        config=self.root/"app"/"catalog.json"
+        rules=json.loads(config.read_text(encoding="utf-8"))
+        path=self.root/"report.pdf"
+        path.write_bytes(b"%PDF-1.4\n%%EOF")
+        rules["sources"]["result"]=dict(path=path.name,sha=digest(path),sub="M",kind="Отчёт",note="Тест")
+        work=next(w for w in rules["work"] if w["id"]=="m2")
+        work.update(finalPdf="result",assembled={"stage":"Собрано","check":"Итоговая версия"})
+        config.write_text(json.dumps(rules),encoding="utf-8")
+        self.b=Book(self.root)
+        self.b.scan()
+        self.assertEqual(self.w("m2")["stage"],"Собрано")
+        self.assertEqual(self.w("m2")["ready"],"Да")
+        self.assertEqual(self.w("m2")["refs"][0],"result")
+        self.assertEqual(self.w("m2")["upload"],"Неизвестно")
+        self.assertEqual(self.w("m2")["accepted"],"Неизвестно")
+        path.write_bytes(b"%PDF-1.4\nchanged\n%%EOF")
+        self.b.scan()
+        self.assertEqual(self.w("m2")["stage"],"Образец")
+        self.assertEqual(self.w("m2")["ready"],"Неизвестно")
     def w(self,key):
         return next(x for x in self.b.model["work"] if x["id"]==key)
     def incoming(self,name="Мой отчёт.docx",who="Примеров И.И.",text=""):

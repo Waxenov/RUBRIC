@@ -175,6 +175,14 @@ class Book:
         by_id={w["id"]:w for w in items}
         for w in items:
             wid=w["id"]
+            # Only the catalogued file with the verified digest can set PDF readiness.
+            final=w.get("finalPdf")
+            if final and final in self.files and self.files[final].suffix.lower()==".pdf":
+                w["ready"]="Да"
+                for field in ("stage","basis","check","action","reason"):
+                    if field in w.get("assembled",{}):w[field]=w["assembled"][field]
+                w["refs"]=[final]+[key for key in w["refs"] if key!=final]
+            w.pop("assembled",None)
             w.setdefault("action","")
             w.setdefault("accepted","Неизвестно")
             w.setdefault("upload","Не требуется" if w.get("exam") else "Неизвестно")
