@@ -13,3 +13,10 @@
 !/app/test_rubric.py
 !/app/catalog.example.json
 !/app/guide.md
+!/docs/
+/docs/*
+!/docs/index.html
+!/docs/.nojekyll
+!/tests/
+/tests/*
+!/tests/board.test.cjs

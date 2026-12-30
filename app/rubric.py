@@ -103,6 +103,7 @@ class Book:
                 p=Path(path)/name
                 if name.startswith(("~$",".")) or p.suffix.lower() not in EXT or islink(p):continue
                 if p.parent==self.root and name.lower() in {"agents.md","readme.md","сводка.md","rubric.html","requirements.txt"}:continue
+                if p == self.root / "docs" / "index.html":continue
                 if p.resolve().is_relative_to(self.root):items[p.relative_to(self.root).as_posix()]=p
         for rel in self.scope:
             if not rel.startswith("../"):continue
